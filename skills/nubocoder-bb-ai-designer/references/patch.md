@@ -29,6 +29,7 @@ Path, type, label (first text, image file, icon), node id. `--depth n` cuts the 
 ## Targets
 
 - **Path**: `r3` (top-level row or box), `r3.g0.c1` (column), `r3.g0.c1.i0` (item in a column), `r3.g0.c1.i0.i2` (item in a box). Paths shift after insert/move/delete; ops run in order against the result of the previous ones.
+- **Paths count from 0** (`r0` is the template's first row; this sample's `r1` is its second).
 - **Node id**: `cr0oyzx8vb2a` (never moves).
 - **`~text`**: the one node whose own text contains it (case-insensitive); several matches is an error listing them.
 - **`page`**: the top level, only for `into`.

@@ -3,7 +3,7 @@
 ```
 nbai api POST /validate '{"ir": …}'                          # or: nbai write page.ir.json --dry-run
 nbai write page.ir.json --title "Home" --description "…"     # a new layout template; prints its id
-nbai write page.ir.json --id <id>                            # rewrite a template this plugin built (whole layout; backed up first)
+nbai write page.ir.json --id <id>                            # rewrite a layout template this plugin built (backed up first); row/column/module templates and components: patch (references/patch.md)
 nbai write header.ir.json --as row --title "Header"          # a section template (see components.md)
 ```
 Only describe what differs from BB's defaults (and, on a site whose defaults came from the design, from those). Select settings take BB's stored value, not the editor's label (`"open_first": "1"`, not `"Yes"`; the error lists `value (label)`). Errors name the path: `rows[0].cols[1].items[2]: unknown setting "tagg" for heading (did you mean "tag"?)`.

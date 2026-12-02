@@ -1,0 +1,11 @@
+{
+  "name": "bb-ai-designer-skill",
+  "owner": { "name": "César Siancas", "url": "https://cesarsiancas.com" },
+  "plugins": [
+    {
+      "name": "nubocoder-bb-ai-designer",
+      "source": "./",
+      "description": "Design (HTML/CSS) → Beaver Builder templates, measured against the design; later changes by request. Needs the NuboCoder BB AI Designer WordPress plugin."
+    }
+  ]
+}

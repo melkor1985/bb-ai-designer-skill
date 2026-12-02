@@ -1,0 +1,8 @@
+{
+  "name": "nubocoder-bb-ai-designer",
+  "version": "0.1.0",
+  "description": "Build your HTML/CSS designs as Beaver Builder templates on your WordPress site, and change them later, with the NuboCoder BB AI Designer plugin.",
+  "author": { "name": "César Siancas", "url": "https://cesarsiancas.com" },
+  "homepage": "https://cesarsiancas.com",
+  "license": "GPL-2.0-or-later"
+}

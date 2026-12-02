@@ -53,7 +53,7 @@ Write it in **1–3 sentences** (the API refuses over 2000 characters), **generi
 
 Most fixes in the references are one of these; when `compare` or a screenshot shows something off, check them first.
 - **A. What you leave out is BB's or the theme's, not the design's.** BB and the theme bring their own spacing and paint: 20px module margins, a 10px box gap, a grey page behind rows, list and paragraph margins, 1px menu separators, the accordion's 12px gap, the theme footer's border. Set every spacing and background the design has, and `0`/`none` where it has none (rows: their `bg`, white too). A few px off → a BB default you didn't set.
-- **B. Text inherits the site's look.** Family, size, letter-spacing and line-height you don't set come from the site's defaults (a heading tag, an accordion label take the site's h-size and letter-spacing). Unless the site defaults came from this design, set them on every text you style.
+- **B. Text inherits the site's look.** Family, size, letter-spacing and line-height you don't set come from the site's defaults (a heading tag, an accordion label take the site's h-size and letter-spacing). Unless the site defaults came from this design, set them on every text you style. Text that looks heavier than the design with the same font: the design's `-webkit-font-smoothing: antialiased` (grep its CSS): add it to the site (globals.md).
 - **C. BB's selectors beat yours inside a module.** Node CSS on a module's inner elements (links, icons, labels, `::before`, the theme's header parts) loses to BB's longer selectors: repeat their selector or add `!important` (the plugin does it in rich-text only). CSS that "doesn't apply" is this. Recipes: `references/css.md`.
 - **D. A value holds at every width.** Sizes, paddings, spans, `nowrap`, fixed widths set on a node stay on phones unless `style@sm` changes them: for each, ask what it does at 400px.
 
@@ -61,7 +61,7 @@ Most fixes in the references are one of these; when `compare` or a screenshot sh
 
 1. Sections are rows (full-width bands). In each: container width, columns (% of the container), elements top to bottom; every row its background (A).
 2. Elements → modules: headings `heading`, paragraphs/lists `rich-text`, link buttons `button`, images `photo`, icon glyphs `icon`, dividers `separator`. Flex/grid layouts (equal cards with a gap, items spaced between, grids) → `box`. A card is a box (or a styled column). An icon next to a label is a row `box` with `icon` + `rich-text`.
-3. Copy values exactly from the digest: hex colors (or the palette name's value), px sizes, line-height as a ratio (`normal` → 1.2), first font family only.
+3. Copy values exactly from the digest: hex colors (or the palette name's value), px sizes, line-height as a ratio (`normal` → the font's own: a one-line text's height ÷ its size; ≈1.2 for most sans, Young Serif ≈1.4, mono ≈1.3), first font family only.
 4. **The site's defaults were written from this design:** leave out what they give (text/heading fonts and colors, button style, module margins outside boxes, row padding and width) and leave out the page `base`. Inside a box, spacing is the box `gap`.
 5. **Otherwise** (the site keeps its own look; A, B): set the page `base` (body font + color), `margin` on every module (`0` if none), `padding` on every row, `font` (family, weight, size, line_height) and `color` on every text module.
 6. Boxes: always set `gap` (A; a flex box keeps one gap, a grid two) and a column box's `direction: column`.

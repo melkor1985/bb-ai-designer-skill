@@ -31,7 +31,7 @@ Only describe what differs from BB's defaults (and, on a site whose defaults cam
 | `w` | column | Width %; all or none (none = equal); sums to 100. Max 6 per group |
 | `items` | column, box | Modules; `{ "cols": [...] }` nests columns (one level, max 4) |
 | `type` | module | `heading`, `rich-text`, `photo`, `button`, `icon`, `separator`, `html`, `cta`, `callout`, `list`, `video`, `box`, `accordion`, `tabs`, `testimonials`, `gallery`, `pricing-table`, `button-group`, `icon-group`, `menu` |
-| module keys | module | BB settings, flat (next to `style`, not inside it): `heading`, `tag`, `text` (HTML), `link`, `photo` (`"@image:<slug>"`), `icon` (`"fas fa-bolt"`), `link_type: lightbox` |
+| module keys | module | BB settings, flat (next to `style`, not inside it): `heading`, `tag`, `text` (HTML; an `html` module takes `html`, not `text`), `link`, `photo` (`"@image:<slug>"`), `icon` (`"fas fa-bolt"`), `link_type: lightbox` |
 | `style`, `style@lg/@md/@sm` | any node | CSS-like styling; overrides at ≤1200 / ≤992 / ≤768px |
 | `style.css` | any node | Node CSS, scoped to the node (SCSS: `@media` and `&` nest) |
 | `style.show` | any node | in `style` only: `desktop` (hidden at 768px and below), `mobile` (only there), or a list of BB's devices `desktop, large, medium, mobile` |
@@ -49,6 +49,7 @@ Interactive modules take their items flat: `tabs`/`accordion` `"items": [{"label
 | gallery | `spacing`, `radius`; module key `layout: collage\|grid` |
 | pricing-table | `feature_color`, `feature_icon_color`, `feature_font`; per column `style` (above) |
 | icon-group | `size`, `color`, `spacing`, `align` |
+| contact-form | none: `style` takes `margin` and `css` only. Module keys (`nbai api GET /schema/contact-form`): `name_toggle`, `subject_toggle`, `email_toggle`, `phone_toggle` (`show`/`hide`; the message is always there), `*_placeholder`, `placeholder_labels`, `btn_text`, `btn_bg_color`, `btn_text_color`, `btn_width`, `label_typography`. Fixed fields only (name, subject, email, phone, message): no custom fields; style the inputs with `css` (`input, textarea { … }`); say what's missing in the report |
 
 BB's own inner spacing in these modules: the presets (`components.md`) replace it. A static card grid or swipe row is closer to a design as boxes.
 

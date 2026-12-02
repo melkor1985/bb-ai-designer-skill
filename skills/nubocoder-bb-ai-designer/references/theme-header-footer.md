@@ -94,6 +94,14 @@ different count on phones; the footer bar's line and alignment; exact paddings. 
 widgets area has a top border and each widget a bottom margin): match their selectors or add `!important`, and reset
 the footer's border and widget margins when the design has none.
 
+Selectors (BB Theme 1.7): header `.fl-page-header-container` (padding), `.fl-page-header-logo-col` / `.fl-page-nav-col`
+(columns), `.fl-logo-text`; the **fixed header** that appears on scroll is a separate copy: `.fl-page-header-fixed`
+with `.fl-page-logo-wrap` and `.fl-page-fixed-nav-wrap` (style both or it jumps on scroll). Menu: `.fl-page-nav
+.navbar-nav > li > a.nav-link` (padding 14px per side by default: the design's gap is that padding × 2). Footer widgets:
+`.fl-page-footer-widgets-container`, `.fl-page-footer-widgets-row`, `.fl-page-footer-widget-col` (each has the grid's
+side padding), titles `.fl-widget-title`. Footer bar: `.fl-page-footer` > `.fl-page-footer-container` (the bar's container, not the
+widgets'), `.fl-page-footer-text`. A 4-column footer narrower than the page: `max-width` on the widgets container + a grid on its row.
+
 ## What the theme can't do (say so, suggest the way)
 
 A header that isn't "logo + one menu" (two menus, a search field, buttons beside the menu, rich blocks): BB Themer or a

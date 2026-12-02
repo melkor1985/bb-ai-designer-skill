@@ -39,7 +39,8 @@ Images: the digest lists the ones the page shows (`src=`); a file in the design'
 
 - `rgb(17, 24, 39)` → `#111827`; keep `rgba()` when alpha < 1.
 - Px as numbers. One unit per padding/margin (convert em × font size). Radius and border width are px only.
-- Line height → ratio (`61.6px / 56px` = 1.1); `normal` → 1.2.
+- Line height → ratio (`61.6px / 56px` = 1.1); `normal` → the font's own (a one-line text's height ÷ its size: ≈1.2 most sans, ≈1.4 Young Serif, ≈1.3 mono), not always 1.2.
+- Fluid sizes (`clamp(42px, 5.6vw, 72px)`, `vw`): the digest gives the value at its width. Write the design's maximum as the base and the measured value at 1195 as `@lg` (≤1200), and the phone value at `@sm` (globals.md).
 - First font family only. Google Fonts load by name; the design's own css2 URL goes in the globals `fonts` (keeps axes such as optical size: without them headings render 5–30% wider).
 - Sizes from the extraction boxes, not from CSS values (`content-box` designs render larger than their `max-width`).
 - Animations: `fadeInUp`/reveal sliding up → `fade-up`; `fadeIn` → `fade-in`; `slideIn*` → `slide-in-*`; `zoomIn` → `zoom-in`; staggered items: delay grows per item. BB plays them once, on scroll into view.
@@ -57,4 +58,5 @@ Every text, button, image, icon, border and line, matched by content (texts) or 
 Fix the biggest causes first: one wrong container width or padding shifts everything below it.
 
 - `extra` for text the design draws with CSS pseudo-elements (quote marks, +/−, dots) is expected.
-- Not measured: backgrounds, gradients, transforms, clip-paths, pseudo-content. When the numbers are good, check those with screenshots, **at most 4 in the whole run**, each cropped to a region (PIL): `nbai shot <template id> page.png --width 1195` and `nbai shot design.html design.png --width 1195`. `nbai shot <URL> out.png --height N` shoots a live page (the site's header/footer). Shots stop at 16000px; at `--width 400` the image is 500px wide with the page in its left 400px (headless Chrome's minimum window).
+- Not measured: backgrounds, gradients, transforms, clip-paths, pseudo-content. When the numbers are good, check those with screenshots, **at most 4 in the whole run**, each cropped to a region (PIL): `nbai shot <template id> page.png --width 1195` and `nbai shot design.html design.png --width 1195`. `nbai shot <URL> out.png --height N` shoots a live page (the site's header/footer).
+- **The theme's header and footer are not in the preview**: with a theme-built header/footer, `compare` shows every element shifted by the header height and the design's header/footer text as `missing`; ignore those. To measure them, save the live page and extract it: `curl -s <page URL> -o live.html; nbai extract live.html --root ".fl-page-header"` (and `.fl-page-footer`), then compare the numbers with the design's digest by hand. Shots stop at 16000px; at `--width 400` the image is 500px wide with the page in its left 400px (headless Chrome's minimum window).

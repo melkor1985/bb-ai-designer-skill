@@ -23,7 +23,7 @@ The previous defaults are kept: `nbai api POST /globals/restore '{"confirm": tru
   "palette":  { "Forest": "#1B4332", "Coral": "#E76F51" },
   "fonts":    [ "https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,700" ] }
 ```
-`@lg/@md/@sm` per group (fonts, padding, margins; colors are desktop only). `--replace` resets the named groups first; without it the file merges over what's set.
+`@lg/@md/@sm` per group (fonts, padding, margins; colors are desktop only). Fluid heading sizes in the design (`clamp()`, `vw`): the proposal holds one width's value; set the design's maximum as the base and the value at 1195 as `@lg` (and at 992 as `@md` if it differs), or the headings stay small on wide screens. `--replace` resets the named groups first; without it the file merges over what's set.
 
 ## Review before writing
 
@@ -32,6 +32,7 @@ The previous defaults are kept: `nbai api POST /globals/restore '{"confirm": tru
 - `button`: the design's main button (`.btn`-like). Two kinds (a filled primary and an outline secondary; the proposal warns "covers only N% of buttons"): the default is the filled one of the main calls to action, and every outline button gets its own `style`.
 - `layout`: content width without its padding; that padding is the rows' side padding, also at `@sm`.
 - `palette`: a label that already exists on the site with another value stops the write (`--update-palette --confirm` would recolor the whole site): rename it in the file (e.g. "Ink" → "Ink Dark") unless the user wants the site's color changed.
+- Font smoothing: if the design's `body` has `-webkit-font-smoothing: antialiased`, the site needs it too (text looks heavier without it on Macs): add `body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}` to the `css` you write with `/theme` (BB Theme; that `css` replaces the plugin's whole block, so keep the rest of it), or tell the user to add it to Additional CSS.
 - `fonts`: keep the design's css2 URLs: they install variable fonts with every axis (optical size), which BB's own Google loading drops.
 
 ## Then, in the IR

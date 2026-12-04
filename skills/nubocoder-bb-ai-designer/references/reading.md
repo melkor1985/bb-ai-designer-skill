@@ -33,7 +33,7 @@ Images: the digest lists the ones the page shows (`src=`); a file in the design'
 | Two things at opposite ends | box `justify: space-between`, or two columns with the second `align: right` |
 | Tabs, FAQ, one-at-a-time slider, lightbox gallery, pricing | the BB module (`tabs`, `accordion`, `testimonials`, `gallery`, `pricing-table`) with a preset (`components.md`, "Presets"). A static card grid or a gallery with fixed columns: boxes (`photo` items with `link_type: lightbox`) |
 | Nav, footer link columns | the user's WordPress menus (intake): `menu` modules styled to the design (ir.md, "Menu"); the same menu may serve several places. None given: the look with links/buttons, and tell the user to swap in BB's Menu module |
-| Anything else | node `style.css`, then `html` module (last resort) |
+| Anything else | a style key, then a class + the design CSS file (`css.md`), then `html` module (last resort) |
 
 ## Normalize values
 

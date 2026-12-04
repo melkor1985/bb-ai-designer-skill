@@ -11,7 +11,8 @@ read by the agent.
   nbai.py digest  design.html [--width 1195] [--phone 400]   the design, short (read it whole)
   nbai.py extract design.html [--width 1195] [--root sel]    one line per element (details)
   nbai.py globals design.html [--width 1440] [--phone 400] [--out globals.json]   site defaults proposal
-  nbai.py write-globals globals.json [--dry-run] [--confirm] [--replace] [--update-palette]
+  nbai.py write-globals globals.json [--dry-run] [--replace] [--update-palette]   → a proposal the admin applies
+  nbai.py proposal <id>                      did the admin apply it? (GET /proposals/<id>)
   nbai.py write   page.ir.json [--as layout|row|column|module] [--id N] [--title T]
                   [--description D] [--dry-run] [--confirm] [--update-palette]
   nbai.py compare design.html <template id> [--width 1195,400] [--max 25] [--tolerance 2]
@@ -26,12 +27,16 @@ read by the agent.
   nbai.py placeholder                        → the generic placeholder image
   nbai.py api     GET|POST|PUT|DELETE /path [json|@file]
   nbai.py tool    <name.py> [--dir nbai-tools]   a client tool a premium chapter needs
+  nbai.py css     path|show|status|add|remove|rebuild   the site's design CSS file (references/css.md)
   nbai.py close                              end the design session
 
 The session is saved in .nbai.json in the current folder (keep it out of git).
+The site's design CSS (what the plugin may not write) is kept in
+~/NuboCoder/<site>/site.css: the user pastes it in Additional CSS.
 """
 import argparse
 import base64
+import datetime
 import html
 import http.server
 import json
@@ -128,6 +133,10 @@ def cmd_login(a):
         json.dump(c, f)
     os.chmod(CONFIG, 0o600)
     env = api('GET', '/environment')
+    if env['plugin'].get('assets'):
+        c['assets'] = env['plugin']['assets']
+        with open(CONFIG, 'w') as f:
+            json.dump(c, f)
     bb = env['beaver_builder']
     print(f"Session saved. {env['site']['url']} — BB {bb['version']} {bb['edition']} ({bb['status']}), "
           f"plugin {env['plugin']['version']}, session ends {env['session']['expires']}")
@@ -229,6 +238,141 @@ def cmd_close(a):
     print('Design session closed.')
 
 
+# ---------- the site's design CSS file (the user pastes it in Additional CSS) ----------
+
+CROSS = ['--disable-web-security', '--disable-site-isolation-trials', '--disable-features=IsolateOrigins,site-per-process']
+CSS_BEGIN = '/* BEGIN NuboCoder AI Designer'
+CSS_END = '/* END NuboCoder AI Designer */'
+SECTION = re.compile(r'/\* ── (nbai-[a-z0-9_-]+) · ')
+
+
+def site_host():
+    return urllib.parse.urlparse(load_config()['site']).netloc.replace(':', '_')
+
+
+def site_css_path():
+    return os.path.join(os.path.expanduser('~'), 'NuboCoder', site_host(), 'site.css')
+
+
+def read_css_file():
+    """{ rev, sections: [ (base, text) ] } of the local file (empty when there is none)."""
+    path = site_css_path()
+    if not os.path.exists(path):
+        return {'rev': 0, 'sections': []}
+    with open(path, encoding='utf-8') as f:
+        return parse_css_block(f.read())
+
+
+def parse_css_block(text):
+    """A NuboCoder block (the file, or the one pasted in Additional CSS) → { rev, sections }."""
+    first = text.split('\n', 1)[0]
+    m = re.search(r'rev (\d+)', first) if CSS_BEGIN in first else None
+    body = text
+    if CSS_BEGIN in body:
+        start = body.index(CSS_BEGIN)
+        body = body[body.index('*/', start) + 2:]
+    body = body.split(CSS_END)[0]
+    starts = [x.start() for x in SECTION.finditer(body)]
+    sections = []
+    for i, st in enumerate(starts):
+        chunk = body[st:starts[i + 1] if i + 1 < len(starts) else len(body)].strip()
+        sections.append((SECTION.match(chunk).group(1), chunk))
+    return {'rev': int(m.group(1)) if m else 0, 'sections': sections}
+
+
+def site_css_text():
+    """The rules of the local file (what the preview gets when measuring)."""
+    try:
+        return '\n\n'.join(t for _, t in read_css_file()['sections'])
+    except SystemExit:
+        return ''
+
+
+def write_css_file(state):
+    path = site_css_path()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    rev = state['rev'] + 1
+    host = urllib.parse.urlparse(load_config()['site']).netloc
+    head = (f'{CSS_BEGIN} — {host} — rev {rev} — {datetime.date.today().isoformat()}\n'
+            '   Design CSS made by Claude (NuboCoder AI Designer). For security the plugin can\'t write CSS:\n'
+            '   paste this whole block in Appearance → Customize → Additional CSS, replacing the previous\n'
+            '   NuboCoder block (from BEGIN to END). Your own CSS there stays. */')
+    body = '\n\n'.join(t for _, t in state['sections'])
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(head + '\n\n' + body + ('\n\n' if body else '') + CSS_END + '\n')
+    return path, rev
+
+
+def check_rules(base, css):
+    """Every rule must start with the section's class (the file loads on every page)."""
+    bad = []
+    depth = 0
+    for m in re.finditer(r'([^{}]*)([{}])', re.sub(r'/\*.*?\*/', '', css, flags=re.S)):
+        sel, brace = m.group(1).strip(), m.group(2)
+        if brace == '{':
+            if sel and not sel.startswith('@') and not sel.lstrip().startswith(('from', 'to')) and not re.fullmatch(r'[\d.%,\s]+', sel):
+                for part in sel.split(','):
+                    page = base == 'nbai-site-base' and re.match(r'(html|body)\b', part.strip())
+                    theme = base in ('nbai-site-header', 'nbai-site-footer') and part.strip().startswith('.fl-page')
+                    if not page and not theme and not part.strip().startswith('.' + base):
+                        bad.append(part.strip())
+            depth += 1
+        else:
+            depth -= 1
+    if bad:
+        sys.exit(f'Every selector must start with .{base} (the file loads site-wide): ' + '; '.join(bad[:5]))
+    if '<' in css:
+        sys.exit('CSS only: no "<" in the file.')
+
+
+def cmd_css(a):
+    if a.action == 'path':
+        print(site_css_path())
+        return
+    state = read_css_file()
+    if a.action == 'show':
+        for base, text in state['sections']:
+            if not a.base or a.base == base:
+                print(text + '\n')
+        if not state['sections']:
+            print('(no design CSS for this site yet)')
+        return
+    if a.action == 'status':
+        env = api('GET', '/environment').get('site_css', {})
+        local = state['rev'] if state['sections'] else 0
+        print(f"local file: rev {local} ({len(state['sections'])} sections) {site_css_path()}")
+        print(f"site (Additional CSS): " + (f"rev {env.get('rev')} ({env.get('date')})" if env.get('pasted') else 'not pasted'))
+        if local and (not env.get('pasted') or (env.get('rev') or 0) < local):
+            print('PENDING: ask the user to paste the file in Appearance → Customize → Additional CSS (the whole block, replacing the old one).')
+        return
+    if a.action == 'rebuild':
+        block = api('GET', '/site-css').get('block', '')
+        if not block:
+            sys.exit('The site has no NuboCoder block in Additional CSS: nothing to rebuild from.')
+        parsed = parse_css_block(block)
+        path, rev = write_css_file({'rev': parsed['rev'] - 1, 'sections': parsed['sections']})
+        print(f'{path}: rebuilt from the site (rev {rev}, {len(parsed["sections"])} sections)')
+        return
+    if not a.base or not re.fullmatch(r'nbai-(c|t|m|site)-[a-z0-9][a-z0-9-]*', a.base):
+        sys.exit('Give the section\'s base class: nbai-c-<component>, nbai-t-<template>-<part>, nbai-m-<module> or nbai-site-<part>.')
+    sections = [(b, t) for b, t in state['sections'] if b != a.base]
+    if a.action == 'remove':
+        if len(sections) == len(state['sections']):
+            sys.exit(f'No section {a.base}.')
+        path, rev = write_css_file({'rev': state['rev'], 'sections': sections})
+        print(f'{path}: removed {a.base} (rev {rev}). Ask the user to paste the file again.')
+        return
+    if not a.what or not a.why or not a.file:
+        sys.exit('css add <base class> <file.css|-> --what "component Pricing card (#123); used in …" --why "what BB can\'t do"')
+    css = (sys.stdin.read() if a.file == '-' else open(a.file, encoding='utf-8').read()).strip()
+    check_rules(a.base, css)
+    head = f'/* ── {a.base} · {a.what}\n   Why CSS: {a.why} */'
+    sections.append((a.base, head + '\n' + css))
+    sections.sort(key=lambda x: x[0])
+    path, rev = write_css_file({'rev': state['rev'], 'sections': sections})
+    print(f'{path}: {a.base} saved (rev {rev}). Measuring and shots use it now; the site gets it when the user pastes the file.')
+
+
 # ---------- the user's Chrome ----------
 
 def find_chrome():
@@ -271,9 +415,14 @@ def cmd_check(a):
 PROFILE = os.path.join(tempfile.gettempdir(), 'nbai-chrome')
 
 
-def dump_dom(url, width, height=VIEWPORT_H, budget=30000, profile=None):
+def dump_dom(url, width, height=VIEWPORT_H, budget=30000, profile=None, cross=False):
     cmd = [chrome(), '--headless=new', '--disable-gpu', '--hide-scrollbars', f'--virtual-time-budget={budget}',
            f'--window-size={width},{height}', f'--user-data-dir={profile or PROFILE}', '--dump-dom', url]
+    if cross:
+        # The local measuring page reaches into the site's preview (to add the
+        # design CSS file): only in a throwaway profile, only for this run.
+        cmd[1:1] = CROSS
+        cmd = [x if not x.startswith('--user-data-dir=') else f'--user-data-dir={profile or PROFILE}-cross' for x in cmd]
     return subprocess.run(cmd, capture_output=True, text=True, timeout=180).stdout
 
 
@@ -288,7 +437,7 @@ def pre(dom, el_id):
 def asset(name):
     """A measuring script from the site's plugin, so client and plugin always match."""
     c = load_config()
-    base = c['site'].rstrip('/') + '/wp-content/plugins/nubocoder-bb-ai-designer/assets/'
+    base = c.get('assets') or c['site'].rstrip('/') + '/wp-content/plugins/nubocoder-bb-ai-designer/assets/'
     if name not in _ASSETS:
         _ASSETS[name] = urllib.request.urlopen(base + name, timeout=60).read()
     return _ASSETS[name]
@@ -314,6 +463,35 @@ RUNNER = """<!doctype html><html><head><meta charset="utf-8"><style>body{margin:
     if (mode === 'defaults') {
       await script(window, 'design-defaults.js');
       out.textContent = JSON.stringify(await NBAIDefaults.read(f));
+      return;
+    }
+    if (mode === 'template') {
+      // The site's preview with the design CSS file added (as the user will paste it).
+      const css = await (await fetch('/__nbai/site.css')).text();
+      if (css.trim()) { const st = f.contentDocument.createElement('style'); st.id = 'nbai-site-css'; st.textContent = css; f.contentDocument.head.appendChild(st); }
+      await f.contentDocument.fonts.ready;
+      await new Promise((r) => setTimeout(r, 300));
+      await script(window, 'measure-core.js');
+      await NBAIMeasure.settle(f);
+      const m = NBAIMeasure.fingerprint(f, '.fl-builder-content'); m.width = width;
+      const doc = f.contentDocument, win = f.contentWindow, used = {}, faces = {}, fonts = {};
+      const generic = /^(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-[a-z-]+)$/i;
+      doc.querySelectorAll('.fl-builder-content *').forEach((el) => { let t = false;
+        el.childNodes.forEach((n) => { if (3 === n.nodeType && n.textContent.trim()) t = true; });
+        if (t) used[win.getComputedStyle(el).fontFamily.split(',')[0].replace(/["']/g, '').trim()] = 1; });
+      doc.fonts.forEach((ff) => { const n = ff.family.replace(/["']/g, ''); if ('loaded' === ff.status || !faces[n]) faces[n] = ff.status; });
+      Object.keys(used).forEach((k) => { fonts[k] = generic.test(k) ? 'generic' : ('loaded' === faces[k] ? 'loaded' : (faces[k] || 'none')); });
+      JSON.parse(q.get('unknown') || '[]').forEach((k) => { fonts[k] = 'unknown'; });
+      m.fonts = fonts;
+      out.textContent = JSON.stringify(m);
+      return;
+    }
+    if (mode === 'frame') {
+      // A screenshot frame: the preview with the design CSS file added.
+      const css = await (await fetch('/__nbai/site.css')).text();
+      if (css.trim()) { const st = f.contentDocument.createElement('style'); st.textContent = css; f.contentDocument.head.appendChild(st); }
+      document.getElementById('out').remove();
+      f.style.height = q.get('height') + 'px';
       return;
     }
     if (mode === 'measure') {
@@ -345,7 +523,12 @@ class DesignServer:
     """Serves the design's folder on 127.0.0.1 with the runner and the plugin's
     scripts under /__nbai/, so they read the design from the same origin."""
 
-    def __init__(self, design):
+    def __init__(self, design=None):
+        if design is None:
+            load_config()
+            self.root, self.page = tempfile.gettempdir(), ''
+            self._serve()
+            return
         if re.match(r'https?://', design):
             sys.exit('Give a local copy of the design (an .html file): pages on other sites can\'t be measured from here.')
         path = os.path.abspath(design)
@@ -353,7 +536,9 @@ class DesignServer:
             sys.exit(f'{design}: no such file.')
         load_config()  # The measuring scripts come from the site: a session first (a clear error, not a failed fetch).
         self.root, self.page = os.path.dirname(path), os.path.basename(path)
+        self._serve()
 
+    def _serve(self):
         root = self.root
 
         class Handler(http.server.SimpleHTTPRequestHandler):
@@ -367,9 +552,12 @@ class DesignServer:
                 p = urllib.parse.urlparse(self.path).path
                 if p.startswith('/__nbai/'):
                     name = p[len('/__nbai/'):]
-                    body = RUNNER.encode() if name == 'run.html' else asset(name)
+                    if name == 'site.css':
+                        body = site_css_text().encode()
+                    else:
+                        body = RUNNER.encode() if name == 'run.html' else asset(name)
                     self.send_response(200)
-                    self.send_header('Content-Type', 'text/html' if name.endswith('.html') else 'application/javascript')
+                    self.send_header('Content-Type', 'text/html' if name.endswith('.html') else ('text/css' if name.endswith('.css') else 'application/javascript'))
                     self.send_header('Cache-Control', 'no-store')
                     self.end_headers()
                     self.wfile.write(body)
@@ -380,9 +568,10 @@ class DesignServer:
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
         self.base = f'http://127.0.0.1:{self.httpd.server_address[1]}'
 
-    def run(self, mode, width, **q):
-        q.update({'mode': mode, 'width': width, 'url': '/' + urllib.parse.quote(self.page)})
-        return pre(dump_dom(f'{self.base}/__nbai/run.html?' + urllib.parse.urlencode(q), width + 100), 'out')
+    def run(self, mode, width, url=None, profile=None, **q):
+        q.update({'mode': mode, 'width': width, 'url': url or '/' + urllib.parse.quote(self.page)})
+        return pre(dump_dom(f'{self.base}/__nbai/run.html?' + urllib.parse.urlencode(q), width + 100,
+                            profile=profile, cross=bool(url)), 'out')
 
     def close(self):
         self.httpd.shutdown()
@@ -425,23 +614,48 @@ def cmd_globals(a):
 
 def cmd_write_globals(a):
     body = {'globals': read_json(a.file)}
-    for k in ('dry_run', 'confirm', 'replace', 'update_palette'):
+    for k in ('dry_run', 'replace', 'update_palette'):
         if getattr(a, k):
             body[k] = True
     r = api('PUT', '/globals', body)
     if r.get('dry_run'):
         out(r)
         return
-    for c in r.get('changes', []):
-        print(c)
-    print(r.get('note', ''))
-    for w in r.get('warnings', []):
-        print('warning: ' + w)
+    print_proposal(r)
+
+
+def print_proposal(r):
+    """A site-wide change the admin applies: what to tell the user."""
+    for c in r.get('changes', [])[:40]:
+        print('  ' + c)
+    print(f"Proposal {r['proposal']}: nothing changed yet. Ask the user to open {r['apply_url']}, "
+          f"review it and click Apply (fonts: tick the Google Fonts box to install them), then run `nbai.py proposal {r['proposal']}`.")
+
+
+def cmd_proposal(a):
+    r = api('GET', f'/proposals/{a.id}')
+    print(f"{r['kind']}: {r['status']}")
+    if r.get('result'):
+        print('  ' + json.dumps(r['result'], ensure_ascii=False))
+    if r['status'] == 'pending':
+        print('Not applied yet: the user applies it in Tools → BB AI Designer → Changes to apply.')
 
 
 def measure_template(tid, width, profile=None):
-    url = api('GET', f'/templates/{tid}/preview')['measure'] + f'&width={width}&vh={VIEWPORT_H}'
-    data = json.loads(pre(dump_dom(url, width + 100, profile=profile), 'nbai-out'))
+    p = api('GET', f'/templates/{tid}/preview')
+    if site_css_text().strip():
+        # With the design CSS file: measured from here, the file added to the preview.
+        s = DesignServer()
+        try:
+            raw = s.run('template', width, url=p['url'], profile=profile, unknown=json.dumps(p.get('unknown_fonts', [])))
+            if not raw.startswith('{'):
+                sys.exit('Measuring the preview with the design CSS failed: ' + raw[:300])
+            data = json.loads(raw)
+        finally:
+            s.close()
+    else:
+        url = p['measure'] + f'&width={width}&vh={VIEWPORT_H}'
+        data = json.loads(pre(dump_dom(url, width + 100, profile=profile), 'nbai-out'))
     if 'error' in data:
         sys.exit('Measuring the preview failed: ' + data['error'])
     return data
@@ -523,10 +737,17 @@ def cmd_compare(a):
 
 
 def cmd_shot(a):
+    cross = False
     if re.fullmatch(r'\d+', a.target):
         height = measure_template(a.target, a.width)['height']
         url = api('GET', f'/templates/{a.target}/preview')['url']
         server = None
+        if site_css_text().strip():
+            # The preview with the design CSS file added, framed by the local runner.
+            server = DesignServer()
+            h = max(VIEWPORT_H, min(int(height) + 40, 16000))
+            url = f'{server.base}/__nbai/run.html?' + urllib.parse.urlencode({'mode': 'frame', 'width': a.width, 'height': h, 'url': url})
+            cross = True
     elif re.match(r'https?://', a.target):
         # A live page (the site's header/footer around it): its height isn't
         # measured, the image is --height tall.
@@ -551,6 +772,9 @@ def cmd_shot(a):
             note = f' (the page is the left {a.width}px of a {MIN_WINDOW_W}px image)'
         cmd = [chrome(), '--headless=new', '--disable-gpu', '--hide-scrollbars', '--virtual-time-budget=15000',
                f'--window-size={win_w},{win_h}', f'--user-data-dir={PROFILE}', f'--screenshot={os.path.abspath(a.out)}', url]
+        if cross:
+            cmd[1:1] = CROSS
+            cmd = [x if not x.startswith('--user-data-dir=') else f'--user-data-dir={PROFILE}-cross' for x in cmd]
         subprocess.run(cmd, capture_output=True, timeout=180)
     finally:
         if server:
@@ -580,6 +804,10 @@ def main():
     for flag in ('--dry-run', '--confirm', '--replace', '--update-palette'):
         s.add_argument(flag, action='store_true')
     s.set_defaults(f=cmd_write_globals)
+    s = sub.add_parser('proposal'); s.add_argument('id'); s.set_defaults(f=cmd_proposal)
+    s = sub.add_parser('css'); s.add_argument('action', choices=['path', 'show', 'status', 'add', 'remove', 'rebuild'])
+    s.add_argument('base', nargs='?'); s.add_argument('file', nargs='?'); s.add_argument('--what'); s.add_argument('--why')
+    s.set_defaults(f=cmd_css)
     s = sub.add_parser('write'); s.add_argument('file'); s.add_argument('--as', dest='as_', default='layout')
     s.add_argument('--id', type=int); s.add_argument('--title'); s.add_argument('--description')
     s.add_argument('--dry-run', action='store_true'); s.add_argument('--confirm', action='store_true')

@@ -44,7 +44,7 @@ All optional but `ops`. Everything is validated before anything is written; if o
 | Operation | Does |
 |---|---|
 | `{ "text": "old", "to": "new", "in"?: target }` | Replaces every occurrence (settings and instance fields; literal, case-sensitive). |
-| `{ "set": target, "to": { IR keys } }` | Changes settings with the IR's keys (`style`, `style@sm`, `heading`, `tag`, `link`, `css`, `w`…). Compound values merge (`"style": { "font": { "size": "40px" } }` keeps family and weight); lists and `css` are replaced whole. A module's list of children (`items` of an accordion, tabs, list…) is not a setting: `nbai export <id> --at <addr>`, edit the list, then `replace` the node with it (a new node id). |
+| `{ "set": target, "to": { IR keys } }` | Changes settings with the IR's keys (`style`, `style@sm`, `heading`, `tag`, `link`, `class`, `w`…). Compound values merge (`"style": { "font": { "size": "40px" } }` keeps family and weight); lists are replaced whole; a style key (`hover`, `clip`…) replaces only its own CSS. No `css`: CSS goes in the design CSS file (`references/css.md`). A module's list of children (`items` of an accordion, tabs, list…) is not a setting: `nbai export <id> --at <addr>`, edit the list, then `replace` the node with it (a new node id). |
 | `{ "set": instance, "to": { "fields": {…} } }` | Changes a component instance's fields. |
 | `{ "insert": item, "before"\|"after": target }` | Adds an IR item next to the target. |
 | `{ "insert": item, "into": target\|"page", "at"?: n }` | Adds it inside a column, a box or the top level (default: last). |

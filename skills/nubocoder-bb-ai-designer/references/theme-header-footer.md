@@ -5,32 +5,33 @@ Read this when `env` → `header_footer` has `"source": "bb-theme"` and the user
 build the header/footer as components (the usual way) and say so.
 
 Leave the header/footer out of the templates you build (the theme draws them); say it changes every page that uses the
-default page template, and get a yes first (like site defaults).
+default page template. The plugin never writes it by itself: it becomes a **proposal** the admin applies in wp-admin
+(one click), like the site defaults; ask for both together.
 
-- `header_footer.source` is `bb-theme`: **write it over the API** (below).
+- `header_footer.source` is `bb-theme`: **propose it over the API** (below).
 - Another theme: the theme's options can't be written from here; build the header/footer as components, or skip them (ask
   the user).
 
 ## Writing it: `/theme`
 
 `nbai api GET /theme` → `mods` (the theme options set now), `menus` (name, location, own, items), `footer_columns`
-(widget ids per column), `css` (this plugin's block in Additional CSS), `options` (every option name you may set),
+(widget ids per column), `css` (whether the design CSS block is pasted in Additional CSS, its rev), `options` (every option name you may set),
 `choices` (the values a select option takes, e.g. `fl-header-nav-search`: visible/hidden; any other value is refused).
-Write one JSON file and send it twice: `nbai api PUT /theme @site.json` with `"dry_run": true` (show the user `changes`),
-then with `"confirm": true` after the yes.
+Write one JSON file and send it twice: `nbai api PUT /theme @site.json` with `"dry_run": true` (check `changes`), then
+without it: the answer is a proposal (`proposal`, `apply_url`). Give the user the link to review and Apply, then
+`nbai proposal <id>`.
 
 ```json
 { "site": {
   "mods": { "fl-header-layout": "right", "fl-header-padding": "18", "fl-logo-type": "text",
-            "fl-logo-text": "field<span class=\"accent\">note</span>", "fl-nav-font-family": "Plus Jakarta Sans",
+            "fl-logo-text": "field<span class=\"nbai-site-header__accent\">note</span>", "fl-nav-font-family": "Plus Jakarta Sans",
             "fl-nav-submenu-indicator": "enable", "fl-body-bg-color": "#ffffff", "fl-footer-widgets-display": "all" },
   "menus": [
     { "name": "Site header", "location": "header", "items": [
       { "title": "Services", "url": "#", "children": [ { "title": "Design", "url": "/design" } ] },
-      { "title": "Start free", "url": "/signup", "classes": "nav-cta" } ] },
+      { "title": "Start free", "url": "/signup", "classes": "nbai-site-header__cta" } ] },
     { "name": "Footer product", "items": [ { "title": "Pricing", "url": "#pricing" } ] } ],
-  "footer_columns": [ { "html": "<div class=\"foot-logo\">…</div><p>…</p>" }, { "title": "Product", "menu": "Footer product" } ],
-  "css": ".fl-page-nav .nav-cta > a { … }"
+  "footer_columns": [ { "html": "<div class=\"nbai-site-footer__logo\">…</div><p>…</p>" }, { "title": "Product", "menu": "Footer product" } ]
 }, "dry_run": true }
 ```
 
@@ -42,9 +43,11 @@ then with `"confirm": true` after the yes.
   `#features`, not the page's full URL (the theme colors links to the current page with the hover color).
 - `footer_columns`: up to 4, replacing the four footer widget areas (equal widths; other widths need CSS). The user's
   widgets there move to Inactive widgets.
-- `css` replaces this plugin's block only; the user's own Additional CSS stays.
-- The first write in a session saves the header/footer as it was; `nbai api POST /theme/restore` with
-  `{"confirm": true}` puts it back (after a yes). Measure the live site: `nbai shot <page URL> out.png --width 1195
+- No `css` (refused): the header/footer CSS goes in the design CSS file, sections `nbai-site-header` and
+  `nbai-site-footer` (`references/css.md`); their selectors may start with the theme's `.fl-page…` classes. Measure the
+  live site only after the user pasted it (shots of a URL don't add the local file).
+- The first applied change in a session saves the header/footer as it was; `nbai api POST /theme/restore` makes a
+  proposal that puts it back. Measure the live site: `nbai shot <page URL> out.png --width 1195
   --height 1400` (a URL takes `--height`; the footer is at the end of the page: give the page's height) beside a shot of
   the design, cropped to the header and the footer.
 
@@ -77,14 +80,14 @@ Use the theme's own behaviour unless the design really needs otherwise, and say 
 Header (Customize → Header): layout (Right = logo left, menu right; Left, Centered, Bottom, Vertical…), padding,
 background and colors, logo (text with font/size/weight/color, or an image with max height), nav font/size/weight/case,
 item spacing, link/hover colors, search icon on/off, fixed header (disabled / fade in / shrink / fixed), phone menu
-style and breakpoint. The menu: a WordPress menu in the "Header" location; a button-like item = that item's CSS class
-(Menus → Screen options → CSS classes) + CSS.
+style and breakpoint. The menu: a WordPress menu in the "Header" location; a button-like item = that item's `classes`
+(`nbai-site-header__cta`) + a rule in the `nbai-site-header` section.
 General → Layout: content width = the design's content width (inside its side padding). General → body and heading
 fonts/colors, and the **page background** (default grey: set the design's, white too).
 Footer (Customize → Footer): footer widgets (up to 4 columns, equal widths; widgets: Custom HTML for a logo and text,
 Navigation Menu for a link column) and the footer bar (1 or 2 columns: text, social icons or a menu); colors.
 
-## What needs CSS (give it to the user, short and scoped to `.fl-page-header` / `.fl-page-footer…`)
+## What needs CSS (the `nbai-site-header` / `nbai-site-footer` sections of the design CSS file; short)
 
 A button-styled menu item; a two-color text logo (`<span>` in the logo text + a rule); exact header height (link padding,
 the logo's bottom padding); the design's side padding (the theme caps the container at 90% of the screen from 1100px);

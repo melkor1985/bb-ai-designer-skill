@@ -1,14 +1,18 @@
 # Site defaults from a design
 
-For a new site whose look is the design: write the design's defaults to BB (Global Styles, global colors, Global Settings, fonts) before the page. The site then matches the design wherever someone adds content by hand, and the IR gets much shorter. It changes the whole site: only with the user's yes.
+For a new site whose look is the design: write the design's defaults to BB (Global Styles, global colors, Global Settings, fonts) before the page. The site then matches the design wherever someone adds content by hand, and the IR gets much shorter. It changes the whole site, so the plugin never writes it by itself: it becomes a **proposal** the admin applies in wp-admin.
 
 ```
 nbai globals design.html                  # → globals.json (a proposal; nothing is written)
 # review it against the digest, fix what's wrong, then, after the user's yes:
-nbai write-globals globals.json --dry-run
-nbai write-globals globals.json --confirm
+nbai write-globals globals.json --dry-run   # what would change
+nbai write-globals globals.json             # → proposal id + link; nothing written yet
+nbai proposal <id>                          # after the user says they applied it
 ```
-The previous defaults are kept: `nbai api POST /globals/restore '{"confirm": true}'` puts them back.
+Tell the user: "open <link>, check the list and click Apply. The fonts box downloads the design's Google Fonts to your
+site (off by default; without it the text shows a fallback font until you add them)". Recommend ticking it when the
+design uses Google Fonts. Build the templates while you wait; measure only after it is applied (the page depends on it).
+The previous defaults are kept: `nbai api POST /globals/restore` makes a proposal that puts them back.
 
 ## Format
 
@@ -31,8 +35,8 @@ The previous defaults are kept: `nbai api POST /globals/restore '{"confirm": tru
 - `text`, `link`, `h1…h6`: the base rules, not a styled section's (white text on dark bands is never a default).
 - `button`: the design's main button (`.btn`-like). Two kinds (a filled primary and an outline secondary; the proposal warns "covers only N% of buttons"): the default is the filled one of the main calls to action, and every outline button gets its own `style`.
 - `layout`: content width without its padding; that padding is the rows' side padding, also at `@sm`.
-- `palette`: a label that already exists on the site with another value stops the write (`--update-palette --confirm` would recolor the whole site): rename it in the file (e.g. "Ink" → "Ink Dark") unless the user wants the site's color changed.
-- Font smoothing: if the design's `body` has `-webkit-font-smoothing: antialiased`, the site needs it too (text looks heavier without it on Macs): add `body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}` to the `css` you write with `/theme` (BB Theme; that `css` replaces the plugin's whole block, so keep the rest of it), or tell the user to add it to Additional CSS.
+- `palette`: a label that already exists on the site with another value stops the write (`--update-palette` would recolor the whole site): rename it in the file (e.g. "Ink" → "Ink Dark") unless the user wants the site's color changed.
+- Font smoothing: if the design's `body` has `-webkit-font-smoothing: antialiased`, the site needs it too (text looks heavier without it on Macs): `nbai css add nbai-site-base` with `body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }` (the only section that may style `body`/`html`; `references/css.md`).
 - `fonts`: keep the design's css2 URLs: they install variable fonts with every axis (optical size), which BB's own Google loading drops.
 
 ## Then, in the IR

@@ -31,7 +31,7 @@ Only describe what differs from BB's defaults (and, on a site whose defaults cam
 | `w` | column | Width %; all or none (none = equal); sums to 100. Max 6 per group |
 | `items` | column, box | Modules; `{ "cols": [...] }` nests columns (one level, max 4) |
 | `type` | module | `heading`, `rich-text`, `photo`, `button`, `icon`, `separator`, `html`, `cta`, `callout`, `list`, `video`, `box`, `accordion`, `tabs`, `testimonials`, `gallery`, `pricing-table`, `button-group`, `icon-group`, `menu` |
-| module keys | module | BB settings, flat (next to `style`, not inside it): `heading`, `tag`, `text` (HTML; an `html` module takes `html`, not `text`), `link`, `photo` (`"@image:<slug>"`), `icon` (`"fas fa-bolt"`), `link_type: lightbox` |
+| module keys | module | BB settings, flat (next to `style`, not inside it): `heading`, `tag`, `text` (HTML; an `html` module takes `html`, not `text`), `link`, `photo` (`"@image:<slug>"`), `icon` (`"fas fa-bolt"`; a button's icon too, with `icon_position: before|after`; its size: style `icon_size`), `link_type: lightbox` |
 | `style`, `style@lg/@md/@sm` | any node | CSS-like styling; overrides at ≤1200 / ≤992 / ≤768px |
 | `class` | row, column, module | CSS classes for the design CSS file (`nbai-…`, `references/css.md`). No `css` key: refused |
 | style keys | any node | `hover`, `clip`, `order`, `push`, `grow`, `position`… in `style`: `references/css.md` |

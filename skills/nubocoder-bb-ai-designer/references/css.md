@@ -47,7 +47,7 @@ nbai css show [base]    nbai css remove <base>    nbai css status    nbai css re
   `nbai-t-<template>-<part>`, `nbai-m-<module>`, `nbai-site-<part>`; parts and variants BEM-style
   (`nbai-c-card__badge`, `nbai-c-card--featured`). The node gets it with `"class"` (rows, columns, modules; several
   separated by spaces).
-- **Every selector starts with the section's class** (`css add` refuses others): never `.fl-node-…`, ids or bare tags,
+- **Every selector starts with the section's class** (`css add` refuses the whole section if one doesn't; `nbai-site-header`/`-footer` may start with the theme's `.fl-page…`, `nbai-site-base` may style `body`/`html`): never `.fl-node-…`, ids or bare tags,
   since the file loads on every page. Plain CSS: no SCSS `&`; native nesting is fine.
 - **BB's selectors win inside a module** (pattern C): put our class then BB's (`.nbai-c-card .fl-button:hover`), and
   `!important` for what BB writes per node (colors, fonts, margins). `::before`/`::after` on a module lose to BB's clearfix:

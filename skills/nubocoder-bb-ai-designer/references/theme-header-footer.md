@@ -36,7 +36,7 @@ without it: the answer is a proposal (`proposal`, `apply_url`). Give the user th
 ```
 
 - Every part is optional; send only what changes. `mods`: names from `options` only (header, nav, logo, topbar, footer,
-  layout, typography, buttons, social links; never the theme's code fields). Colors are hex or rgb(a).
+  layout, typography, buttons, social links; never the theme's code fields). Colors are hex only (`#cfd5d8`): the theme can't take `rgba()`; a translucent design color → blend it with the background it sits on (white at 78% on `#273f4f` = `#cfd5d8`).
 - `menus`: custom links (url: http(s), mailto, tel, a path or `#anchor`), up to 3 levels; `location`: `header`,
   `footer` (the footer bar's menu) or `bar` (top bar). A menu you send replaces the items of the one with that name;
   the user's own menus can't be changed (use a new name). Links to sections of the page the user is on: write them as
@@ -49,7 +49,9 @@ without it: the answer is a proposal (`proposal`, `apply_url`). Give the user th
 - The first applied change in a session saves the header/footer as it was; `nbai api POST /theme/restore` makes a
   proposal that puts it back. Measure the live site: `nbai shot <page URL> out.png --width 1195
   --height 1400` (a URL takes `--height`; the footer is at the end of the page: give the page's height) beside a shot of
-  the design, cropped to the header and the footer.
+  the design, cropped to the header and the footer. `compare` measures the template's preview, which has no theme
+  header/footer: every element is shifted by the design's header height (`only moved`, the same Δ everywhere). That
+  shift is expected; look at what differs beyond it.
 
 ## Defaults first (the user's choice)
 

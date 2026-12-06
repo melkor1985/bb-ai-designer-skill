@@ -51,7 +51,7 @@ Undo a new template: `nbai api DELETE /templates/<id>` (to the trash; only templ
 | `phone-tabs` | tabs | `padding` ("10px 15px"), `breakpoint` (768) | tabs stay tabs on phones (BB makes an accordion) |
 | `cards` | pricing-table | `gap` (24), `padding` (32), `border`, `radius` (16), `title_gap`, `duration`, `features_margin`, `feature_padding`, `icon_gap` | equal bordered cards, BB's inner spacing replaced |
 | `phone-stack` | pricing-table | `gap` (16), `padding` (24), `price_size`, `breakpoint` | cards stacked full width on phones |
-| `plain` | testimonials | `max_width` (720), `who` (CSS for `<p class="who">`), `dots_gap` (24), `dot`, `active` | no blockquote box, dots under the text |
+| `plain` | testimonials | `max_width` (720), `who` (text style of `<p class="who">`: `"font-size: 14px; color: #6b7280; margin-top: 16px"`; font-size, line-height, font-weight, font-style, letter-spacing, text-transform, color, opacity, margin only), `dots_gap` (24), `dot`, `active` | no blockquote box, dots under the text |
 | `lines` | accordion | `color` (#e5e7eb), `icon_color`, `icon_size` | FAQ with lines between items; icon color/size |
 | `cover` | photo | `height` (200), `phone_height`, `breakpoint` | photo cropped to a height |
 | `cropped` | gallery | `height` (200) | collage of equal-height photos |

@@ -437,7 +437,7 @@ def pre(dom, el_id):
 def asset(name):
     """A measuring script from the site's plugin, so client and plugin always match."""
     c = load_config()
-    base = c.get('assets') or c['site'].rstrip('/') + '/wp-content/plugins/nubocoder-bb-ai-designer/assets/'
+    base = c.get('assets') or c['site'].rstrip('/') + '/wp-content/plugins/nubocoder-ai-designer-for-beaver-builder/assets/'
     if name not in _ASSETS:
         _ASSETS[name] = urllib.request.urlopen(base + name, timeout=60).read()
     return _ASSETS[name]

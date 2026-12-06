@@ -1,6 +1,6 @@
 ---
 name: nubocoder-bb-ai-designer
-description: Build an HTML/CSS design as Beaver Builder templates on the user's WordPress site through the NuboCoder BB AI Designer plugin, and change those templates later. Use when the user pastes a design session from Tools → BB AI Designer, or asks to turn a design into Beaver Builder or to change a template built this way.
+description: Build an HTML/CSS design as Beaver Builder templates on the user's WordPress site through the NuboCoder AI Designer for Beaver Builder plugin, and change those templates later. Use when the user pastes a design session from Tools → BB AI Designer, or asks to turn a design into Beaver Builder or to change a template built this way.
 ---
 
 # NuboCoder BB AI Designer: design → Beaver Builder templates

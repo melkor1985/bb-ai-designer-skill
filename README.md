@@ -2,7 +2,7 @@
 
 Your own Claude builds your HTML/CSS designs as **Beaver Builder templates** on your WordPress site, close to the design, and changes them later on request. A solid base you finish by hand in Beaver Builder; not a "pixel-perfect" converter.
 
-Needs, on the site: Beaver Builder (Lite or Pro) and the **NuboCoder BB AI Designer** plugin (free on WordPress.org). On your computer: Claude Code, Python 3.8+ and Google Chrome (the Skill checks both first and can install them with your OK).
+Needs, on the site: Beaver Builder (Lite or Pro) and the **NuboCoder AI Designer for Beaver Builder** plugin (free on WordPress.org; its screen is Tools → BB AI Designer). On your computer: Claude Code, Python 3.8+ and Google Chrome (the Skill checks both first and can install them with your OK).
 
 ## Install
 
